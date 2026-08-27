@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Look 4 - Unit 3 Review Lab</title>
+<style>
+  :root{
+    --bg:#fff9f3;
+    --surface:#ffffff;
+    --ink:#27253a;
+    --muted:#706c82;
+    --line:#ece7f2;
+    --lav:#7567d8;
+    --lav-soft:#eeeafd;
+    --peach:#ffb38a;
+    --peach-soft:#fff0e7;
+    --mint:#66bfa8;
+    --mint-soft:#e8f7f2;
+    --yellow:#f4c85a;
+    --yellow-soft:#fff7d9;
+    --danger:#df6b7a;
+    --danger-soft:#fff0f2;
+    --shadow:0 18px 50px rgba(73,61,110,.12);
+    --radius:28px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:Inter, ui-rounded, "SF Pro Rounded", "Segoe UI", Arial, sans-serif;color:var(--ink)}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 8% 10%, rgba(255,179,138,.28), transparent 25%),
+      radial-gradient(circle at 92% 12%, rgba(117,103,216,.20), transparent 25%),
+      radial-gradient(circle at 84% 86%, rgba(102,191,168,.18), transparent 28%),
+      var(--bg);
+    overflow-x:hidden;
+  }
+
+  button,input{font:inherit}
+
+  .app{
+    width:min(980px, 100%);
+    min-height:100vh;
+    margin:auto;
+    padding:22px 22px 34px;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .topbar{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:18px;
+    align-items:center;
+    margin-bottom:18px;
+  }
+
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:46px;height:46px;border-radius:15px;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--lav-soft),#fff);
+    box-shadow:0 7px 18px rgba(117,103,216,.16);
+    font-size:23px;
+    flex:0 0 auto;
+  }
+  .brandtext{min-width:0}
+  .eyebrow{
+    font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--lav);
+    margin-bottom:2px;
+  }
+  .title{
+    font-size:clamp(18px,2.5vw,24px);
+    font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  .top-actions{display:flex;gap:8px}
+  .icon-btn{
+    width:44px;height:44px;border:1px solid var(--line);border-radius:14px;
+    background:rgba(255,255,255,.8);color:var(--ink);cursor:pointer;
+    display:grid;place-items:center;font-size:18px;
+    transition:.18s ease;
+  }
+  .icon-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(57,49,86,.08)}
+
+  .progress-wrap{
+    background:rgba(255,255,255,.68);
+    border:1px solid rgba(232,226,240,.9);
+    border-radius:18px;
+    padding:12px 14px;
+    margin-bottom:18px;
+    backdrop-filter:blur(8px);
+  }
+  .progress-meta{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    font-size:14px;font-weight:750;color:var(--muted);margin-bottom:8px
+  }
+  .progress{
+    height:10px;border-radius:999px;background:#eeeaf2;overflow:hidden;
+  }
+  .progress > div{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--lav),#9c8cf1);
+    border-radius:999px;
+    transition:width .35s ease;
+  }
+
+  main{flex:1;display:grid;place-items:center}
+
+  .card{
+    width:100%;
+    background:rgba(255,255,255,.94);
+    border:1px solid rgba(235,230,241,.95);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:clamp(24px,4vw,42px);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before,.card::after{
+    content:"";position:absolute;border-radius:999px;pointer-events:none;
+  }
+  .card::before{width:150px;height:150px;right:-76px;top:-72px;background:rgba(117,103,216,.08)}
+  .card::after{width:110px;height:110px;left:-55px;bottom:-55px;background:rgba(255,179,138,.10)}
+
+  .type-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    position:relative;z-index:1;margin-bottom:22px;
+  }
+  .type-pill{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:9px 12px;border-radius:999px;
+    font-size:13px;font-weight:850;letter-spacing:.02em;
+  }
+  .type-pill.recall{background:var(--yellow-soft);color:#846519}
+  .type-pill.past{background:var(--mint-soft);color:#287763}
+  .type-pill.builder{background:var(--lav-soft);color:#5146a5}
+  .type-pill.detective{background:var(--peach-soft);color:#9a5b38}
+  .tiny-status{font-size:13px;font-weight:700;color:var(--muted)}
+
+  .prompt{
+    position:relative;z-index:1;
+    text-align:center;
+    margin:8px auto 22px;
+    max-width:780px;
+  }
+  .prompt .kicker{
+    font-size:17px;font-weight:900;color:var(--lav);
+    margin-bottom:10px;
+  }
+  .prompt h1{
+    font-size:clamp(28px,5vw,44px);
+    line-height:1.16;
+    letter-spacing:-.025em;
+    margin:0;
+    font-weight:900;
+  }
+  .prompt .sub{
+    margin:14px auto 0;
+    max-width:690px;
+    font-size:clamp(17px,2.3vw,21px);
+    line-height:1.5;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .time-clue{
+    display:inline-block;
+    padding:2px 8px 4px;
+    border-radius:10px;
+    background:var(--yellow-soft);
+    box-shadow:inset 0 -2px 0 rgba(244,200,90,.28);
+  }
+
+  .emoji-scene{
+    display:flex;justify-content:center;align-items:center;gap:12px;
+    font-size:clamp(42px,7vw,68px);
+    margin:10px 0 22px;
+  }
+  .emoji-scene span{
+    filter:drop-shadow(0 8px 12px rgba(49,41,72,.10));
+    animation:float 2.8s ease-in-out infinite;
+  }
+  .emoji-scene span:nth-child(2){animation-delay:.18s}
+  .emoji-scene span:nth-child(3){animation-delay:.36s}
+  @keyframes float{50%{transform:translateY(-5px)}}
+
+  .answer-area{position:relative;z-index:1;max-width:760px;margin:0 auto}
+
+  .text-answer{
+    display:flex;gap:10px;align-items:stretch;
+  }
+  .text-answer input{
+    flex:1;min-width:0;
+    border:2px solid #e7e1ee;
+    background:#fff;
+    border-radius:18px;
+    padding:18px 20px;
+    font-size:clamp(20px,3vw,28px);
+    font-weight:800;
+    color:var(--ink);
+    outline:none;
+    transition:.18s ease;
+  }
+  .text-answer input:focus{border-color:#a69ae8;box-shadow:0 0 0 5px rgba(117,103,216,.10)}
+
+  .primary{
+    border:0;border-radius:18px;padding:0 24px;
+    font-size:17px;font-weight:900;
+    background:var(--ink);color:white;cursor:pointer;
+    min-height:62px;
+    transition:.18s ease;
+    box-shadow:0 8px 18px rgba(39,37,58,.15);
+  }
+  .primary:hover{transform:translateY(-1px)}
+  .primary:active{transform:translateY(0)}
+  .primary[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+  .choices{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+  .choice{
+    border:2px solid #ebe6f0;
+    background:#fff;
+    border-radius:19px;
+    padding:18px 18px;
+    min-height:78px;
+    cursor:pointer;
+    font-size:clamp(18px,2.4vw,23px);
+    font-weight:850;
+    color:var(--ink);
+    text-align:left;
+    transition:.16s ease;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .choice:hover{transform:translateY(-2px);border-color:#d7cfee;box-shadow:0 8px 18px rgba(66,54,101,.07)}
+  .choice.correct{border-color:#89cdb9;background:var(--mint-soft)}
+  .choice.wrong{border-color:#efa9b4;background:var(--danger-soft)}
+  .choice .letter{
+    width:32px;height:32px;flex:0 0 32px;border-radius:11px;
+    display:grid;place-items:center;background:#f2eff5;
+    font-size:14px;font-weight:900;color:var(--muted);
+  }
+
+  .builder-zone{
+    background:#fbf9fd;border:2px dashed #ddd6e7;border-radius:20px;
+    min-height:86px;padding:12px;display:flex;gap:9px;align-items:center;flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .builder-zone.empty::before{
+    content:"Tap the words!";
+    color:#9a95a8;font-weight:700;font-size:16px;padding:10px;
+  }
+  .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .chip{
+    border:0;background:var(--lav-soft);color:#453c93;
+    border-radius:15px;padding:13px 16px;
+    font-size:clamp(17px,2.3vw,21px);font-weight:850;cursor:pointer;
+    transition:.15s ease;
+  }
+  .chip:hover{transform:translateY(-2px)}
+  .chip.used{opacity:.28;pointer-events:none}
+  .chip.in-zone{background:white;border:1px solid #ded7e8;color:var(--ink)}
+
+  .builder-actions{
+    margin-top:16px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap
+  }
+  .secondary{
+    border:1px solid #e2dce9;background:#fff;color:var(--ink);
+    border-radius:15px;padding:12px 16px;font-weight:850;cursor:pointer;
+  }
+
+  .detective-card{
+    background:linear-gradient(145deg,#fff8f2,#fff);
+    border:1px solid #f5e3d8;border-radius:21px;
+    padding:20px 22px;
+    margin:0 auto 18px;
+    max-width:650px;
+  }
+  .detective-label{font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:900;color:#a36945}
+  .detective-answer{
+    font-size:clamp(22px,3.5vw,30px);
+    line-height:1.35;
+    font-weight:900;margin-top:7px;
+  }
+
+  .feedback{
+    position:relative;z-index:2;
+    margin:18px auto 0;
+    max-width:760px;
+    border-radius:18px;padding:15px 17px;
+    display:none;
+    align-items:flex-start;gap:12px;
+    font-size:16px;line-height:1.45;font-weight:700;
+  }
+  .feedback.show{display:flex}
+  .feedback.good{background:var(--mint-soft);color:#245f52}
+  .feedback.bad{background:var(--danger-soft);color:#8f4050}
+  .feedback .ficon{font-size:22px;line-height:1}
+  .feedback strong{font-weight:900}
+
+  .next-row{
+    display:none;justify-content:center;position:relative;z-index:2;margin-top:16px;
+  }
+  .next-row.show{display:flex}
+
+  .hint-row{
+    display:flex;justify-content:center;gap:10px;margin-top:14px;position:relative;z-index:1;flex-wrap:wrap
+  }
+  .hint-btn{
+    border:0;background:transparent;color:var(--muted);font-weight:800;cursor:pointer;
+    padding:8px 10px;border-radius:12px;
+  }
+  .hint-btn:hover{background:#f7f3f9}
+
+  .summary{
+    text-align:center;position:relative;z-index:1;
+  }
+  .summary .big{font-size:64px;margin-bottom:8px}
+  .summary h1{font-size:clamp(30px,5vw,44px);margin:0;font-weight:950}
+  .summary p{font-size:18px;color:var(--muted);font-weight:650}
+  .score-ring{
+    width:150px;height:150px;border-radius:50%;margin:24px auto 18px;
+    display:grid;place-items:center;
+    background:conic-gradient(var(--lav) calc(var(--pct)*1%), #eeeaf4 0);
+    position:relative;
+  }
+  .score-ring::after{
+    content:"";position:absolute;inset:12px;background:white;border-radius:50%;
+  }
+  .score-ring .inside{position:relative;z-index:1;font-size:32px;font-weight:950}
+  .mini-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0;
+  }
+  .mini{
+    border:1px solid var(--line);border-radius:17px;padding:13px;background:#fff;
+  }
+  .mini b{display:block;font-size:20px}
+  .mini span{font-size:12px;color:var(--muted);font-weight:800}
+  .restart{margin-top:8px}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);
+    background:#2c293b;color:white;padding:11px 14px;border-radius:999px;
+    font-size:14px;font-weight:800;opacity:0;pointer-events:none;transition:.2s ease;z-index:10
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:680px){
+    .app{padding:14px 14px 24px}
+    .topbar{margin-bottom:12px}
+    .logo{width:42px;height:42px}
+    .eyebrow{font-size:11px}
+    .title{font-size:18px}
+    .icon-btn{width:40px;height:40px}
+    .progress-wrap{padding:10px 12px;margin-bottom:12px}
+    .card{padding:22px 16px;border-radius:23px}
+    .type-row{margin-bottom:18px}
+    .prompt{margin-top:2px}
+    .choices{grid-template-columns:1fr}
+    .choice{min-height:68px;padding:15px}
+    .text-answer{flex-direction:column}
+    .primary{width:100%;min-height:58px}
+    .mini-grid{grid-template-columns:repeat(2,1fr)}
+    .emoji-scene{margin-top:4px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🎉</div>
+      <div class="brandtext">
+        <div class="eyebrow">Look 4 · Unit 3</div>
+        <div class="title">Let's Celebrate! Review Lab</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" aria-label="Turn sound on or off" title="Sound">🔊</button>
+      <button class="icon-btn" id="restartBtn" aria-label="Restart" title="Restart">↻</button>
+    </div>
+  </header>
+
+  <section class="progress-wrap" aria-label="Progress">
+    <div class="progress-meta">
+      <span id="progressText">Question 1</span>
+      <span id="masteryText">0 mastered</span>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+  </section>
+
+  <main>
+    <section class="card" id="card" aria-live="polite"></section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = [
+  // RECALL - phrase retrieval from meaning + emoji
+  {id:"r1",type:"recall",emoji:["🍜","🏮"],kicker:"Say it!",prompt:"ăn món ăn truyền thống",answer:"eat traditional food",hint:"e___ t__________ f___"},
+  {id:"r2",type:"recall",emoji:["🎁","✨"],kicker:"Say it!",prompt:"tặng quà",answer:"give presents",hint:"g___ p_______"},
+  {id:"r3",type:"recall",emoji:["🧁","👩‍🍳"],kicker:"Say it!",prompt:"làm món ăn đặc biệt",answer:"make special food",hint:"m___ s______ f___"},
+  {id:"r4",type:"recall",emoji:["🎯","🥳"],kicker:"Say it!",prompt:"chơi trò chơi trong bữa tiệc",answer:"play party games",hint:"p___ p____ g____"},
+  {id:"r5",type:"recall",emoji:["🎊","🏠"],kicker:"Say it!",prompt:"treo đồ trang trí",answer:"put up decorations",hint:"p__ u_ d__________"},
+  {id:"r6",type:"recall",emoji:["🎉","🙌"],kicker:"Say it!",prompt:"tung dây giấy trang trí",answer:"throw streamers",hint:"t____ s________"},
+  {id:"r7",type:"recall",emoji:["🥁","🚶"],kicker:"Say it!",prompt:"xem một cuộc diễu hành",answer:"watch a parade",hint:"w____ a p_____"},
+  {id:"r8",type:"recall",emoji:["👘","🎊"],kicker:"Say it!",prompt:"mặc trang phục truyền thống",answer:"wear traditional clothes",hint:"w___ t__________ c______"},
+
+  // PAST TENSE SWITCH
+  {id:"p1",type:"past",kicker:"Past Time",prompt:"Yesterday, we ___ traditional food.",altPrompt:"We ___ traditional food yesterday.",choices:["ate","eated","eat","eats"],answer:"ate",explain:"Yesterday tells us the action happened in the past: eat → ate"},
+  {id:"p2",type:"past",kicker:"Past Time",prompt:"Last Sunday, my aunt ___ me a present.",altPrompt:"My aunt ___ me a present last Sunday.",choices:["gived","gave","give","given"],answer:"gave",explain:"Last Sunday tells us the action happened in the past: give → gave"},
+  {id:"p3",type:"past",kicker:"Past Time",prompt:"Two days ago, they ___ special food for the festival.",altPrompt:"They ___ special food for the festival two days ago.",choices:["made","maked","make","makes"],answer:"made",explain:"Two days ago tells us the action happened in the past: make → made"},
+  {id:"p4",type:"past",kicker:"Past Time",prompt:"Last weekend, we ___ traditional clothes.",altPrompt:"We ___ traditional clothes last weekend.",choices:["wore","weared","wear","wears"],answer:"wore",explain:"Last weekend tells us the action happened in the past: wear → wore"},
+  {id:"p5",type:"past",kicker:"Past Time",prompt:"Last Saturday, Dad ___ some decorations.",altPrompt:"Dad ___ some decorations last Saturday.",choices:["buyed","bought","buys","buy"],answer:"bought",explain:"Last Saturday tells us the action happened in the past: buy → bought"},
+  {id:"p6",type:"past",kicker:"Past Time",prompt:"Three days ago, I ___ the red costume.",altPrompt:"I ___ the red costume three days ago.",choices:["choosed","chose","choose","chooses"],answer:"chose",explain:"Three days ago tells us the action happened in the past: choose → chose"},
+  {id:"p7",type:"past",kicker:"Past Time",prompt:"Last week, we ___ lots of photos at the parade.",altPrompt:"We ___ lots of photos at the parade last week.",choices:["taked","took","take","takes"],answer:"took",explain:"Last week tells us the action happened in the past: take → took"},
+  {id:"p8",type:"past",kicker:"Past Time",prompt:"Last month, they ___ juice at the party.",altPrompt:"They ___ juice at the party last month.",choices:["drank","drinked","drink","drinks"],answer:"drank",explain:"Last month tells us the action happened in the past: drink → drank"},
+
+
+  // QUESTION BUILDER
+  {id:"b1",type:"builder",kicker:"Make a question!",prompt:"Ask about the place.",parts:["Where","did","you","go","?"],answer:"Where did you go ?"},
+  {id:"b2",type:"builder",kicker:"Make a question!",prompt:"Ask about the food.",parts:["What","did","you","eat","?"],answer:"What did you eat ?"},
+  {id:"b3",type:"builder",kicker:"Make a question!",prompt:"Ask about clothes.",parts:["Did","you","wear","traditional","clothes","?"],answer:"Did you wear traditional clothes ?"},
+  {id:"b4",type:"builder",kicker:"Make a question!",prompt:"Ask about presents.",parts:["Did","you","give","presents","?"],answer:"Did you give presents ?"},
+  {id:"b5",type:"builder",kicker:"Make a question!",prompt:"Ask about time.",parts:["When","did","the","festival","start","?"],answer:"When did the festival start ?"},
+  {id:"b6",type:"builder",kicker:"Make a question!",prompt:"Ask about a person.",parts:["Who","did","you","go","with","?"],answer:"Who did you go with ?"},
+  {id:"b7",type:"builder",kicker:"Make a question!",prompt:"Ask about the time.",parts:["When","did","you","go","to","the","festival","?"],answer:"When did you go to the festival ?"},
+
+  // FESTIVAL DETECTIVE - inverse retrieval: match answer to the best question
+  {id:"d1",type:"detective",kicker:"Detective",prompt:"Choose the right question.",clue:"We went to the town square.",choices:["Where did you go?","What did you eat?","Who did you see?","When did you go?"],answer:"Where did you go?"},
+  {id:"d2",type:"detective",kicker:"Detective",prompt:"Choose the right question.",clue:"We ate rice cakes and fruit.",choices:["What did you eat?","Where did you go?","What did you wear?","Why did you go?"],answer:"What did you eat?"},
+  {id:"d3",type:"detective",kicker:"Detective",prompt:"Choose the right question.",clue:"Yes, we did. We wore traditional clothes.",choices:["Did you wear traditional clothes?","Did you watch TV?","What did you buy?","Who did you go with?"],answer:"Did you wear traditional clothes?"},
+  {id:"d4",type:"detective",kicker:"Detective",prompt:"Choose the right question.",clue:"I went with my parents and my sister.",choices:["Who did you go with?","What did you make?","Where did you eat?","When did you leave?"],answer:"Who did you go with?"},
+  {id:"d5",type:"detective",kicker:"Detective",prompt:"Choose the right question.",clue:"We watched a parade and played party games.",choices:["What did you do?","What did you drink?","Where did you sleep?","Who made the food?"],answer:"What did you do?"},
+  {id:"d6",type:"detective",kicker:"Detective",prompt:"Choose the right question.",clue:"Because it was my favourite celebration.",choices:["Why did you go?","Where did you go?","What did you give?","When did you go?"],answer:"Why did you go?"}
+];
+
+const TYPE_META = {
+  recall:{name:"Memory Snap",icon:"⚡",className:"recall"},
+  past:{name:"Past Time",icon:"⏳",className:"past"},
+  builder:{name:"Word Builder",icon:"🧩",className:"builder"},
+  detective:{name:"Detective",icon:"🔎",className:"detective"}
+};
+
+let queue = [];
+let totalPlanned = 0;
+let answered = 0;
+let mastered = new Set();
+let misses = {};
+let stats = {recall:[0,0],past:[0,0],builder:[0,0],detective:[0,0]};
+let current = null;
+let locked = false;
+let soundOn = true;
+let built = [];
+let nextPastAtStart = true;
+
+const card = document.getElementById("card");
+const progressText = document.getElementById("progressText");
+const masteryText = document.getElementById("masteryText");
+const progressBar = document.getElementById("progressBar");
+const toast = document.getElementById("toast");
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// Random, but never place the same activity type twice in a row.
+function makeMixedQueue(items, previousType=null){
+  const groups = {};
+  items.forEach(item=>{
+    if(!groups[item.type]) groups[item.type]=[];
+    groups[item.type].push(item);
+  });
+
+  Object.keys(groups).forEach(type=>{
+    groups[type]=shuffle(groups[type]);
+  });
+
+  const result=[];
+  let lastType=previousType;
+
+  while(Object.values(groups).some(group=>group.length)){
+    let choices = Object.entries(groups)
+      .filter(([type,group])=>group.length && type!==lastType);
+
+    // This should rarely be needed with the current balanced bank,
+    // but keeps the function safe if the bank changes later.
+    if(!choices.length){
+      choices = Object.entries(groups).filter(([,group])=>group.length);
+    }
+
+    // Prefer types with more remaining questions, then randomise ties.
+    const maxLeft = Math.max(...choices.map(([,group])=>group.length));
+    const strongest = choices.filter(([,group])=>group.length===maxLeft);
+    const [chosenType, chosenGroup] = strongest[Math.floor(Math.random()*strongest.length)];
+
+    result.push(chosenGroup.pop());
+    lastType=chosenType;
+  }
+
+  return result;
+}
+
+// Put a missed question back later without breaking the no-repeat-type rule.
+function reinsertWeakItem(item){
+  if(!queue.length){
+    queue.push(item);
+    return;
+  }
+
+  // Prefer a comeback after a short gap, not immediately.
+  const minGap = Math.min(3, queue.length);
+  const preferredEnd = Math.min(queue.length, 7);
+  const candidates=[];
+
+  for(let i=minGap;i<=queue.length;i++){
+    const prevType = i>0 ? queue[i-1]?.type : null;
+    const nextType = i<queue.length ? queue[i]?.type : null;
+
+    if(prevType!==item.type && nextType!==item.type){
+      candidates.push(i);
+    }
+  }
+
+  let pool = candidates.filter(i=>i<=preferredEnd);
+  if(!pool.length) pool=candidates;
+
+  if(pool.length){
+    const index=pool[Math.floor(Math.random()*pool.length)];
+    queue.splice(index,0,item);
+    return;
+  }
+
+  // Fallback: rebuild the remaining queue in a controlled mixed order.
+  queue = makeMixedQueue([...queue,item], current?.type || null);
+}
+
+function normalise(s){
+  return String(s)
+    .trim()
+    .toLowerCase()
+    .replace(/[’']/g,"'")
+    .replace(/[?.!,]/g,"")
+    .replace(/\s+/g," ");
+}
+
+function speak(text){
+  if(!soundOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang="en-US";
+  u.rate=.86;
+  u.pitch=1.02;
+  speechSynthesis.speak(u);
+}
+
+function flash(msg){
+  toast.textContent=msg;
+  toast.classList.add("show");
+  clearTimeout(flash.t);
+  flash.t=setTimeout(()=>toast.classList.remove("show"),1400);
+}
+
+function start(){
+  queue = makeMixedQueue(DATA);
+  // The first Past Time cue may start on either side.
+  // After that, every Past Time question strictly alternates:
+  // beginning → end → beginning → end...
+  nextPastAtStart = Math.random() < 0.5;
+  totalPlanned = queue.length;
+  answered = 0;
+  mastered = new Set();
+  misses = {};
+  stats = {recall:[0,0],past:[0,0],builder:[0,0],detective:[0,0]};
+  nextQuestion();
+}
+
+function updateProgress(){
+  const denominator = Math.max(totalPlanned, answered + queue.length);
+  const pct = denominator ? Math.min(100, Math.round((answered/denominator)*100)) : 100;
+  progressText.textContent = queue.length || current ? `Question ${Math.min(answered+1, denominator)} of ${denominator}` : "Complete";
+  masteryText.textContent = `${mastered.size} mastered`;
+  progressBar.style.width = pct + "%";
+}
+
+function nextQuestion(){
+  locked=false;
+  built=[];
+  if(queue.length===0){
+    current=null;
+    updateProgress();
+    renderSummary();
+    return;
+  }
+  current=queue.shift();
+  renderQuestion();
+  updateProgress();
+}
+
+function shell(item, inner){
+  const meta=TYPE_META[item.type];
+  return `
+    <div class="type-row">
+      <div class="type-pill ${meta.className}">${meta.icon} ${meta.name}</div>
+      <div class="tiny-status">${misses[item.id] ? "Try again" : "New"}</div>
+    </div>
+    ${inner}
+    <div class="feedback" id="feedback"></div>
+    <div class="next-row" id="nextRow">
+      <button class="primary" id="nextBtn">Next →</button>
+    </div>
+  `;
+}
+
+function formatPastPrompt(text){
+  const clues = ["Yesterday", "Last Sunday", "Two days ago", "Last weekend"];
+  let out = text;
+  clues.forEach(clue => {
+    out = out.replace(clue, `<span class="time-clue">${clue}</span>`);
+  });
+  return out;
+}
+
+function renderQuestion(){
+  if(!current) return;
+
+  // Past Time cue placement is NOT random here.
+  // Every Past Time question alternates strictly between
+  // time expression at the beginning and at the end.
+  if(current.type === "past" && current.altPrompt){
+    current._shownPrompt = nextPastAtStart ? current.prompt : current.altPrompt;
+    nextPastAtStart = !nextPastAtStart;
+  } else {
+    current._shownPrompt = current.prompt;
+  }
+
+  if(current.type==="recall"){
+    card.innerHTML=shell(current,`
+      <div class="prompt">
+        <div class="kicker">${current.kicker}</div>
+        <h1>${current._shownPrompt || current.prompt}</h1>
+        <div class="sub">What is it in English?</div>
+      </div>
+      <div class="emoji-scene">${current.emoji.map(x=>`<span>${x}</span>`).join("")}</div>
+      <div class="answer-area">
+        <div class="text-answer">
+          <input id="textInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type here..." aria-label="Type your answer">
+          <button class="primary" id="checkText">Check</button>
+        </div>
+        <div class="hint-row">
+          <button class="hint-btn" id="hintBtn">Need a hint?</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("checkText").onclick=()=>checkText();
+    document.getElementById("textInput").addEventListener("keydown",e=>{if(e.key==="Enter") checkText()});
+    document.getElementById("hintBtn").onclick=()=>flash(current.hint);
+    setTimeout(()=>document.getElementById("textInput")?.focus(),80);
+  }
+
+  if(current.type==="past"){
+    const opts=shuffle(current.choices);
+    card.innerHTML=shell(current,`
+      <div class="prompt">
+        <div class="kicker">${current.kicker}</div>
+        <h1>${formatPastPrompt(current.prompt)}</h1>
+        <div class="sub">Choose the right word.</div>
+      </div>
+      <div class="answer-area">
+        <div class="choices">
+          ${opts.map((x,i)=>`<button class="choice" data-value="${x}"><span>${x}</span><span class="letter">${"ABCD"[i]}</span></button>`).join("")}
+        </div>
+      </div>
+    `);
+    document.querySelectorAll(".choice").forEach(btn=>btn.onclick=()=>checkChoice(btn, btn.dataset.value));
+  }
+
+  if(current.type==="builder"){
+    const parts=shuffle(current.parts);
+    card.innerHTML=shell(current,`
+      <div class="prompt">
+        <div class="kicker">${current.kicker}</div>
+        <h1>${current._shownPrompt || current.prompt}</h1>
+        <div class="sub">Put the words in order.</div>
+      </div>
+      <div class="answer-area">
+        <div class="builder-zone empty" id="builderZone"></div>
+        <div class="chips" id="chipBank">
+          ${parts.map((x,i)=>`<button class="chip" data-index="${i}" data-value="${x}">${x}</button>`).join("")}
+        </div>
+        <div class="builder-actions">
+          <button class="secondary" id="undoBtn">Undo</button>
+          <button class="secondary" id="clearBtn">Clear</button>
+          <button class="primary" id="checkBuild">Check</button>
+        </div>
+      </div>
+    `);
+    wireBuilder(parts);
+  }
+
+  if(current.type==="detective"){
+    const opts=shuffle(current.choices);
+    card.innerHTML=shell(current,`
+      <div class="prompt">
+        <div class="kicker">${current.kicker}</div>
+        <h1>${current._shownPrompt || current.prompt}</h1>
+        <div class="sub">Read the answer. Choose the question.</div>
+      </div>
+      <div class="detective-card">
+        <div class="detective-label">The answer</div>
+        <div class="detective-answer">“${current.clue}”</div>
+      </div>
+      <div class="answer-area">
+        <div class="choices">
+          ${opts.map((x,i)=>`<button class="choice" data-value="${x}"><span>${x}</span><span class="letter">${"ABCD"[i]}</span></button>`).join("")}
+        </div>
+      </div>
+    `);
+    document.querySelectorAll(".choice").forEach(btn=>btn.onclick=()=>checkChoice(btn, btn.dataset.value));
+  }
+
+  document.getElementById("nextBtn").onclick=()=>nextQuestion();
+}
+
+function feedback(ok, extra=""){
+  const f=document.getElementById("feedback");
+  f.className=`feedback show ${ok?"good":"bad"}`;
+  f.innerHTML=`<div class="ficon">${ok?"✓":"↺"}</div><div>${ok?`<strong>Great job!</strong> ${extra}`:`<strong>Try again!</strong> ${extra}`}</div>`;
+  document.getElementById("nextRow").classList.add("show");
+}
+
+function record(ok){
+  stats[current.type][1]++;
+  if(ok){
+    mastered.add(current.id);
+    stats[current.type][0]++;
+  }else{
+    misses[current.id]=(misses[current.id]||0)+1;
+    // Bring a weak item back later, but avoid endless loops.
+    if(misses[current.id] <= 1){
+      const copy={...current};
+      reinsertWeakItem(copy);
+      totalPlanned++;
+    }
+  }
+  answered++;
+  updateProgress();
+}
+
+function checkText(){
+  if(locked) return;
+  const input=document.getElementById("textInput");
+  const ok=normalise(input.value)===normalise(current.answer);
+  locked=true;
+  input.disabled=true;
+  document.getElementById("checkText").disabled=true;
+  if(ok){
+    feedback(true,`<strong>${current.answer}</strong>`);
+    speak(current.answer);
+  }else{
+    feedback(false,`The phrase is <strong>${current.answer}</strong>. It will come back once more.`);
+    speak(current.answer);
+  }
+  record(ok);
+}
+
+function checkChoice(btn,value){
+  if(locked) return;
+  locked=true;
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.value===current.answer) b.classList.add("correct");
+  });
+  const ok=value===current.answer;
+  if(!ok) btn.classList.add("wrong");
+
+  let extra="";
+  if(current.type==="past") extra = ok ? current.explain : `Remember: <strong>${current.explain}</strong>. This one will return later.`;
+  if(current.type==="detective") extra = ok ? `The question and answer match.` : `The matching question is <strong>${current.answer}</strong>.`;
+
+  feedback(ok,extra);
+  speak(current.type==="past" ? current.answer : current.answer);
+  record(ok);
+}
+
+function wireBuilder(parts){
+  const bank=document.getElementById("chipBank");
+  const zone=document.getElementById("builderZone");
+
+  function draw(){
+    zone.classList.toggle("empty", built.length===0);
+    zone.innerHTML=built.map((item,idx)=>`<button class="chip in-zone" data-built="${idx}">${item.value}</button>`).join("");
+    bank.querySelectorAll(".chip").forEach(ch=>{
+      ch.classList.toggle("used", built.some(b=>b.index===Number(ch.dataset.index)));
+    });
+    zone.querySelectorAll("[data-built]").forEach(ch=>{
+      ch.onclick=()=>{
+        if(locked) return;
+        built.splice(Number(ch.dataset.built),1);
+        draw();
+      };
+    });
+  }
+
+  bank.querySelectorAll(".chip").forEach(ch=>{
+    ch.onclick=()=>{
+      if(locked) return;
+      built.push({index:Number(ch.dataset.index),value:ch.dataset.value});
+      draw();
+    };
+  });
+
+  document.getElementById("undoBtn").onclick=()=>{if(!locked){built.pop();draw()}};
+  document.getElementById("clearBtn").onclick=()=>{if(!locked){built=[];draw()}};
+  document.getElementById("checkBuild").onclick=()=>{
+    if(locked || built.length===0) return;
+    locked=true;
+    bank.querySelectorAll(".chip").forEach(x=>x.disabled=true);
+    zone.querySelectorAll(".chip").forEach(x=>x.disabled=true);
+    const attempt=built.map(x=>x.value).join(" ");
+    const ok=normalise(attempt)===normalise(current.answer);
+    feedback(ok, ok ? `<strong>${current.answer.replace(" ?","?")}</strong>` : `Correct question: <strong>${current.answer.replace(" ?","?")}</strong> It will return later.`);
+    speak(current.answer.replace(" ?","?"));
+    record(ok);
+  };
+}
+
+function renderSummary(){
+  const attempts = Object.values(stats).reduce((n,[,a])=>n+a,0);
+  const correct = Object.values(stats).reduce((n,[c])=>n+c,0);
+  const pct = attempts ? Math.round((correct/attempts)*100) : 0;
+  const label = pct>=90 ? "Celebration star!" : pct>=75 ? "Strong review!" : "Good practice!";
+  card.innerHTML=`
+    <div class="summary">
+      <div class="big">${pct>=90?"🌟":pct>=75?"🎉":"💪"}</div>
+      <h1>${label}</h1>
+      <p>You finished the Unit 3 review!</p>
+      <div class="score-ring" style="--pct:${pct}">
+        <div class="inside">${pct}%</div>
+      </div>
+      <div class="mini-grid">
+        ${Object.entries(TYPE_META).map(([key,m])=>{
+          const [c,a]=stats[key];
+          return `<div class="mini"><b>${c}/${a}</b><span>${m.name}</span></div>`;
+        }).join("")}
+      </div>
+      <button class="primary restart" id="againBtn">Play again ↻</button>
+    </div>
+  `;
+  document.getElementById("againBtn").onclick=start;
+  progressBar.style.width="100%";
+  progressText.textContent="Complete";
+  masteryText.textContent=`${mastered.size} mastered`;
+}
+
+document.getElementById("soundBtn").onclick=()=>{
+  soundOn=!soundOn;
+  document.getElementById("soundBtn").textContent=soundOn?"🔊":"🔇";
+  flash(soundOn?"Sound on":"Sound off");
+};
+document.getElementById("restartBtn").onclick=()=>{
+  if(confirm("Restart this review session?")) start();
+};
+
+start();
+</script>
+</body>
+</html>
